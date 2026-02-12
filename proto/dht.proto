@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package proto;
+
+option go_package = "odynam/proto;proto";
+
+message NodeInfo {
+  string id = 1;
+  string address = 2;
+}
+
+message PingRequest {
+  NodeInfo sender = 1;
+}
+
+message PingResponse {
+  bool alive = 1;
+}
+
+message JoinRequest {
+  NodeInfo node = 1;
+}
+
+message JoinResponse {
+  repeated NodeInfo known_nodes = 1;
+}
+
+service DHTService {
+  rpc Ping(PingRequest) returns (PingResponse);
+  rpc Join(JoinRequest) returns (JoinResponse);
+}

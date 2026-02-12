@@ -1,0 +1,43 @@
+package rpc
+
+import (
+	"context"
+	"odynam/internal/node"
+	pb "odynam/proto"
+)
+
+type Server struct {
+	pb.UnimplementedDHTServiceServer
+	Node *node.Node
+}
+
+func NewServer(n *node.Node) *Server {
+	return &Server{Node: n}
+}
+
+func (s *Server) Ping(ctx context.Context, req *pb.PingRequest) (*pb.PingResponse, error) {
+	return &pb.PingResponse{Alive: true}, nil
+}
+
+func (s *Server) Join(ctx context.Context, req *pb.JoinRequest) (*pb.JoinResponse, error) {
+	addr := req.Node.Address
+	id := req.Node.Id
+
+	// register new peer
+	s.Node.Peers[addr] = id
+
+	println("New peer joined:", addr)
+
+	// return known peers
+	var peers []*pb.NodeInfo
+	for a, i := range s.Node.Peers {
+		peers = append(peers, &pb.NodeInfo{
+			Id:      i,
+			Address: a,
+		})
+	}
+
+	return &pb.JoinResponse{
+		KnownNodes: peers,
+	}, nil
+}
