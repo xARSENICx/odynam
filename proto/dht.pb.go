@@ -249,6 +249,102 @@ func (x *JoinResponse) GetKnownNodes() []*NodeInfo {
 	return nil
 }
 
+type StoreRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Key           string                 `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	Value         []byte                 `protobuf:"bytes,2,opt,name=value,proto3" json:"value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StoreRequest) Reset() {
+	*x = StoreRequest{}
+	mi := &file_proto_dht_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StoreRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StoreRequest) ProtoMessage() {}
+
+func (x *StoreRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_dht_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StoreRequest.ProtoReflect.Descriptor instead.
+func (*StoreRequest) Descriptor() ([]byte, []int) {
+	return file_proto_dht_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *StoreRequest) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *StoreRequest) GetValue() []byte {
+	if x != nil {
+		return x.Value
+	}
+	return nil
+}
+
+type StoreResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StoreResponse) Reset() {
+	*x = StoreResponse{}
+	mi := &file_proto_dht_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StoreResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StoreResponse) ProtoMessage() {}
+
+func (x *StoreResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_dht_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StoreResponse.ProtoReflect.Descriptor instead.
+func (*StoreResponse) Descriptor() ([]byte, []int) {
+	return file_proto_dht_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *StoreResponse) GetSuccess() bool {
+	if x != nil {
+		return x.Success
+	}
+	return false
+}
+
 var File_proto_dht_proto protoreflect.FileDescriptor
 
 const file_proto_dht_proto_rawDesc = "" +
@@ -265,11 +361,17 @@ const file_proto_dht_proto_rawDesc = "" +
 	"\x04node\x18\x01 \x01(\v2\x0f.proto.NodeInfoR\x04node\"@\n" +
 	"\fJoinResponse\x120\n" +
 	"\vknown_nodes\x18\x01 \x03(\v2\x0f.proto.NodeInfoR\n" +
-	"knownNodes2n\n" +
+	"knownNodes\"6\n" +
+	"\fStoreRequest\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\fR\x05value\")\n" +
+	"\rStoreResponse\x12\x18\n" +
+	"\asuccess\x18\x01 \x01(\bR\asuccess2\xa2\x01\n" +
 	"\n" +
 	"DHTService\x12/\n" +
 	"\x04Ping\x12\x12.proto.PingRequest\x1a\x13.proto.PingResponse\x12/\n" +
-	"\x04Join\x12\x12.proto.JoinRequest\x1a\x13.proto.JoinResponseB\x14Z\x12odynam/proto;protob\x06proto3"
+	"\x04Join\x12\x12.proto.JoinRequest\x1a\x13.proto.JoinResponse\x122\n" +
+	"\x05Store\x12\x13.proto.StoreRequest\x1a\x14.proto.StoreResponseB\x14Z\x12odynam/proto;protob\x06proto3"
 
 var (
 	file_proto_dht_proto_rawDescOnce sync.Once
@@ -283,13 +385,15 @@ func file_proto_dht_proto_rawDescGZIP() []byte {
 	return file_proto_dht_proto_rawDescData
 }
 
-var file_proto_dht_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_dht_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_proto_dht_proto_goTypes = []any{
-	(*NodeInfo)(nil),     // 0: proto.NodeInfo
-	(*PingRequest)(nil),  // 1: proto.PingRequest
-	(*PingResponse)(nil), // 2: proto.PingResponse
-	(*JoinRequest)(nil),  // 3: proto.JoinRequest
-	(*JoinResponse)(nil), // 4: proto.JoinResponse
+	(*NodeInfo)(nil),      // 0: proto.NodeInfo
+	(*PingRequest)(nil),   // 1: proto.PingRequest
+	(*PingResponse)(nil),  // 2: proto.PingResponse
+	(*JoinRequest)(nil),   // 3: proto.JoinRequest
+	(*JoinResponse)(nil),  // 4: proto.JoinResponse
+	(*StoreRequest)(nil),  // 5: proto.StoreRequest
+	(*StoreResponse)(nil), // 6: proto.StoreResponse
 }
 var file_proto_dht_proto_depIdxs = []int32{
 	0, // 0: proto.PingRequest.sender:type_name -> proto.NodeInfo
@@ -297,10 +401,12 @@ var file_proto_dht_proto_depIdxs = []int32{
 	0, // 2: proto.JoinResponse.known_nodes:type_name -> proto.NodeInfo
 	1, // 3: proto.DHTService.Ping:input_type -> proto.PingRequest
 	3, // 4: proto.DHTService.Join:input_type -> proto.JoinRequest
-	2, // 5: proto.DHTService.Ping:output_type -> proto.PingResponse
-	4, // 6: proto.DHTService.Join:output_type -> proto.JoinResponse
-	5, // [5:7] is the sub-list for method output_type
-	3, // [3:5] is the sub-list for method input_type
+	5, // 5: proto.DHTService.Store:input_type -> proto.StoreRequest
+	2, // 6: proto.DHTService.Ping:output_type -> proto.PingResponse
+	4, // 7: proto.DHTService.Join:output_type -> proto.JoinResponse
+	6, // 8: proto.DHTService.Store:output_type -> proto.StoreResponse
+	6, // [6:9] is the sub-list for method output_type
+	3, // [3:6] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name
 	3, // [3:3] is the sub-list for extension extendee
 	0, // [0:3] is the sub-list for field type_name
@@ -317,7 +423,7 @@ func file_proto_dht_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_dht_proto_rawDesc), len(file_proto_dht_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

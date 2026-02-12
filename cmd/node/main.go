@@ -7,6 +7,7 @@ import (
 	"net"
 
 	"odynam/internal/node"
+	"odynam/internal/routing"
 	"odynam/internal/rpc"
 	pb "odynam/proto"
 
@@ -62,6 +63,36 @@ func main() {
 			}
 
 			fmt.Println("Discovered peers:", len(n.Peers))
+
+			// NOW test routing
+			target := node.HashString("test-key")
+			closest := routing.FindClosestPeers(n, target, 2)
+			fmt.Println("Closest peers:", closest)
+
+			key := "apple"
+			value := []byte("red")
+
+			targetID := node.HashString(key)
+			closestForStore := routing.FindClosestPeers(n, targetID, 1)
+
+			if len(closestForStore) == 0 {
+				// no peers yet, store locally
+				n.Store.Put(key, value)
+				fmt.Println("Stored locally:", key)
+			} else {
+				target := closestForStore[0]
+
+				if target == n.Address {
+					n.Store.Put(key, value)
+					fmt.Println("Stored locally:", key)
+				} else {
+					rpc.StoreOnNode(target, key, value)
+					fmt.Println("Sent store to:", target)
+				}
+			}
+		}
+		if val, ok := n.Store.Get("apple"); ok {
+			fmt.Println(">>> I HAVE apple =", string(val), "on", n.Address)
 		}
 	}
 

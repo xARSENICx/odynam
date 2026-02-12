@@ -18,7 +18,7 @@ func HashToString(h [32]byte) string {
 // XOR distance
 func Distance(a, b [32]byte) [32]byte {
 	var out [32]byte
-	for i := 0; i < 32; i++ {
+	for i := range a {
 		out[i] = a[i] ^ b[i]
 	}
 	return out

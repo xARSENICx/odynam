@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"context"
+	"fmt"
 	"odynam/internal/node"
 	pb "odynam/proto"
 )
@@ -28,8 +29,9 @@ func (s *Server) Join(ctx context.Context, req *pb.JoinRequest) (*pb.JoinRespons
 
 	println("New peer joined:", addr)
 
-	// return known peers
 	var peers []*pb.NodeInfo
+
+	// include all known peers
 	for a, i := range s.Node.Peers {
 		peers = append(peers, &pb.NodeInfo{
 			Id:      i,
@@ -37,7 +39,21 @@ func (s *Server) Join(ctx context.Context, req *pb.JoinRequest) (*pb.JoinRespons
 		})
 	}
 
+	// include self
+	peers = append(peers, &pb.NodeInfo{
+		Id:      s.Node.IDStr,
+		Address: s.Node.Address,
+	})
+
 	return &pb.JoinResponse{
 		KnownNodes: peers,
 	}, nil
+}
+
+func (s *Server) Store(ctx context.Context, req *pb.StoreRequest) (*pb.StoreResponse, error) {
+	s.Node.Store.Put(req.Key, req.Value)
+
+	fmt.Println(">>> STORED:", req.Key, "on", s.Node.Address)
+
+	return &pb.StoreResponse{Success: true}, nil
 }

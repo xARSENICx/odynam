@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DHTService_Ping_FullMethodName = "/proto.DHTService/Ping"
-	DHTService_Join_FullMethodName = "/proto.DHTService/Join"
+	DHTService_Ping_FullMethodName  = "/proto.DHTService/Ping"
+	DHTService_Join_FullMethodName  = "/proto.DHTService/Join"
+	DHTService_Store_FullMethodName = "/proto.DHTService/Store"
 )
 
 // DHTServiceClient is the client API for DHTService service.
@@ -29,6 +30,7 @@ const (
 type DHTServiceClient interface {
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingResponse, error)
 	Join(ctx context.Context, in *JoinRequest, opts ...grpc.CallOption) (*JoinResponse, error)
+	Store(ctx context.Context, in *StoreRequest, opts ...grpc.CallOption) (*StoreResponse, error)
 }
 
 type dHTServiceClient struct {
@@ -59,12 +61,23 @@ func (c *dHTServiceClient) Join(ctx context.Context, in *JoinRequest, opts ...gr
 	return out, nil
 }
 
+func (c *dHTServiceClient) Store(ctx context.Context, in *StoreRequest, opts ...grpc.CallOption) (*StoreResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StoreResponse)
+	err := c.cc.Invoke(ctx, DHTService_Store_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DHTServiceServer is the server API for DHTService service.
 // All implementations must embed UnimplementedDHTServiceServer
 // for forward compatibility.
 type DHTServiceServer interface {
 	Ping(context.Context, *PingRequest) (*PingResponse, error)
 	Join(context.Context, *JoinRequest) (*JoinResponse, error)
+	Store(context.Context, *StoreRequest) (*StoreResponse, error)
 	mustEmbedUnimplementedDHTServiceServer()
 }
 
@@ -80,6 +93,9 @@ func (UnimplementedDHTServiceServer) Ping(context.Context, *PingRequest) (*PingR
 }
 func (UnimplementedDHTServiceServer) Join(context.Context, *JoinRequest) (*JoinResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method Join not implemented")
+}
+func (UnimplementedDHTServiceServer) Store(context.Context, *StoreRequest) (*StoreResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method Store not implemented")
 }
 func (UnimplementedDHTServiceServer) mustEmbedUnimplementedDHTServiceServer() {}
 func (UnimplementedDHTServiceServer) testEmbeddedByValue()                    {}
@@ -138,6 +154,24 @@ func _DHTService_Join_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DHTService_Store_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StoreRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DHTServiceServer).Store(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DHTService_Store_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DHTServiceServer).Store(ctx, req.(*StoreRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DHTService_ServiceDesc is the grpc.ServiceDesc for DHTService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -152,6 +186,10 @@ var DHTService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Join",
 			Handler:    _DHTService_Join_Handler,
+		},
+		{
+			MethodName: "Store",
+			Handler:    _DHTService_Store_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

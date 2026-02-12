@@ -14,11 +14,9 @@ func JoinNetwork(target string, self *pb.NodeInfo) ([]*pb.NodeInfo, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 
-	conn, err := grpc.DialContext(
-		ctx,
+	conn, err := grpc.NewClient(
 		target,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithBlock(), // wait until connection is established
 	)
 	if err != nil {
 		return nil, err
@@ -35,4 +33,27 @@ func JoinNetwork(target string, self *pb.NodeInfo) ([]*pb.NodeInfo, error) {
 	}
 
 	return resp.KnownNodes, nil
+}
+
+func StoreOnNode(target string, key string, value []byte) error {
+	conn, err := grpc.NewClient(
+		target,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+
+	client := pb.NewDHTServiceClient(conn)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+
+	_, err = client.Store(ctx, &pb.StoreRequest{
+		Key:   key,
+		Value: value,
+	})
+
+	return err
 }

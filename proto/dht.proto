@@ -25,7 +25,17 @@ message JoinResponse {
   repeated NodeInfo known_nodes = 1;
 }
 
+message StoreRequest {
+  string key = 1;
+  bytes value = 2;
+}
+
+message StoreResponse {
+  bool success = 1;
+}
+
 service DHTService {
   rpc Ping(PingRequest) returns (PingResponse);
   rpc Join(JoinRequest) returns (JoinResponse);
+  rpc Store(StoreRequest) returns (StoreResponse);
 }
